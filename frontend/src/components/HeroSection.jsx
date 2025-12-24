@@ -45,24 +45,24 @@ const HeroSection = ({ onPlayClick, onMoreInfoClick }) => {
           <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a12] via-[#0a0a12]/80 to-transparent" />
         </div>
         {/* Animated Particles */}
-        <div className="absolute inset-0 overflow-hidden">
-          {[...Array(20)].map((_, i) => (
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {[...Array(30)].map((_, i) => (
             <div
               key={i}
-              className="absolute w-1 h-1 bg-yellow-400 rounded-full animate-pulse"
+              className="absolute w-1 h-1 bg-yellow-400 rounded-full"
               style={{
                 left: `${Math.random() * 100}%`,
                 top: `${Math.random() * 100}%`,
+                animation: `twinkle ${2 + Math.random() * 3}s infinite`,
                 animationDelay: `${Math.random() * 2}s`,
-                opacity: 0.6,
+                opacity: 0.4 + Math.random() * 0.4,
               }}
             />
           ))}
         </div>
         
         {/* Gradient Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a12]/95 via-[#0a0a12]/60 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a12] via-transparent to-[#0a0a12]/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a12] via-transparent to-[#0a0a12]/50" />
         
         {/* Decorative border */}
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-yellow-400 to-transparent opacity-50" />
