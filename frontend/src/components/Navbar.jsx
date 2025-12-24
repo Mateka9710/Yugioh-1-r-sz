@@ -1,6 +1,39 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Bell, ChevronDown, Star } from 'lucide-react';
+import { Search, Bell, ChevronDown, Eye } from 'lucide-react';
 import { navItems } from '../data/mockData';
+
+// Custom Millennium Eye Logo Component
+const MillenniumLogo = () => (
+  <div className="relative w-10 h-10 flex items-center justify-center">
+    {/* Outer glow */}
+    <div className="absolute inset-0 bg-yellow-400/30 rounded-full blur-md animate-pulse" />
+    {/* Eye symbol */}
+    <svg viewBox="0 0 100 100" className="w-9 h-9 relative z-10 drop-shadow-[0_0_10px_rgba(234,179,8,0.8)]">
+      {/* Pyramid background */}
+      <polygon 
+        points="50,5 95,90 5,90" 
+        fill="url(#goldGradient)" 
+        stroke="#fbbf24" 
+        strokeWidth="2"
+      />
+      {/* Eye of Horus */}
+      <ellipse cx="50" cy="55" rx="20" ry="12" fill="#0a0a12" />
+      <ellipse cx="50" cy="55" rx="12" ry="8" fill="#eab308" />
+      <circle cx="50" cy="55" r="5" fill="#0a0a12" />
+      <circle cx="52" cy="53" r="2" fill="#fff" />
+      {/* Eye decorations */}
+      <path d="M30 55 Q25 70 35 75" stroke="#eab308" strokeWidth="2" fill="none" />
+      <path d="M70 55 Q75 70 65 75" stroke="#eab308" strokeWidth="2" fill="none" />
+      <defs>
+        <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#fbbf24" />
+          <stop offset="50%" stopColor="#f59e0b" />
+          <stop offset="100%" stopColor="#d97706" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+);
 
 const Navbar = ({ onSearch, user, onSwitchProfile }) => {
   const [isScrolled, setIsScrolled] = useState(false);
