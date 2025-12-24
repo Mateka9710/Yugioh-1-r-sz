@@ -25,13 +25,25 @@ const HeroSection = ({ onPlayClick, onMoreInfoClick }) => {
 
   return (
     <div className="relative h-[85vh] w-full overflow-hidden">
-      {/* Background Image */}
+      {/* Background with gradient and poster */}
       <div
-        className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000 ${isTransitioning ? 'opacity-0 scale-105' : 'opacity-100 scale-100'}`}
-        style={{
-          backgroundImage: `url(${series.banner})`,
-        }}
+        className={`absolute inset-0 transition-all duration-1000 ${isTransitioning ? 'opacity-0 scale-105' : 'opacity-100 scale-100'}`}
       >
+        {/* Dark gradient background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#1a0a2e] via-[#0a0a12] to-[#0f1a0a]" />
+        
+        {/* Poster image on right side */}
+        <div className="absolute right-0 top-0 bottom-0 w-1/2 hidden md:block">
+          <img 
+            src={series.poster}
+            alt={series.title}
+            className="w-full h-full object-cover opacity-60"
+            onError={(e) => {
+              e.target.style.display = 'none';
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a12] via-[#0a0a12]/80 to-transparent" />
+        </div>
         {/* Animated Particles */}
         <div className="absolute inset-0 overflow-hidden">
           {[...Array(20)].map((_, i) => (
