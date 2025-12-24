@@ -127,7 +127,7 @@ const GlobalChat = ({ user, onUserUpdate }) => {
 
       {/* Chat Panel */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 z-50 w-96 h-[500px] bg-[#0a0a12] border border-yellow-400/30 rounded-lg shadow-2xl flex flex-col overflow-hidden">
+        <div className="fixed bottom-24 right-6 z-40 w-96 h-[500px] bg-[#0a0a12] border border-yellow-400/30 rounded-lg shadow-2xl flex flex-col overflow-hidden">
           {/* Header */}
           <div className="bg-gradient-to-r from-yellow-400/20 to-orange-500/20 p-3 border-b border-yellow-400/30">
             <div className="flex items-center justify-between">
