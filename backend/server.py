@@ -158,11 +158,13 @@ async def create_user(input: UserCreate):
             level=level_info["level"],
             title=level_info["title"],
             color=level_info["color"],
+            avatar=user.avatar,
+            avatar_id=user.avatar_id,
             next_threshold=level_info["next_threshold"],
             created_at=user.created_at
         )
     
-    user = User(username=input.username)
+    user = User(username=input.username, avatar=input.avatar, avatar_id=input.avatar_id)
     await db.users.insert_one(user.dict())
     level_info = get_level_info(0)
     return UserResponse(
@@ -172,6 +174,41 @@ async def create_user(input: UserCreate):
         level=level_info["level"],
         title=level_info["title"],
         color=level_info["color"],
+        avatar=user.avatar,
+        avatar_id=user.avatar_id,
+        next_threshold=level_info["next_threshold"],
+        created_at=user.created_at
+    )
+
+@api_router.put("/users/{user_id}", response_model=UserResponse)
+async def update_user(user_id: str, input: UserUpdate):
+    user_data = await db.users.find_one({"id": user_id})
+    if not user_data:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    update_data = {}
+    if input.username is not None:
+        update_data["username"] = input.username
+    if input.avatar is not None:
+        update_data["avatar"] = input.avatar
+    if input.avatar_id is not None:
+        update_data["avatar_id"] = input.avatar_id
+    
+    if update_data:
+        await db.users.update_one({"id": user_id}, {"$set": update_data})
+    
+    user_data = await db.users.find_one({"id": user_id})
+    user = User(**user_data)
+    level_info = get_level_info(user.message_count)
+    return UserResponse(
+        id=user.id,
+        username=user.username,
+        message_count=user.message_count,
+        level=level_info["level"],
+        title=level_info["title"],
+        color=level_info["color"],
+        avatar=user.avatar,
+        avatar_id=user.avatar_id,
         next_threshold=level_info["next_threshold"],
         created_at=user.created_at
     )
@@ -190,6 +227,8 @@ async def get_user(user_id: str):
         level=level_info["level"],
         title=level_info["title"],
         color=level_info["color"],
+        avatar=user.avatar,
+        avatar_id=user.avatar_id,
         next_threshold=level_info["next_threshold"],
         created_at=user.created_at
     )
