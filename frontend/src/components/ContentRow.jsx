@@ -35,32 +35,20 @@ const ContentCard = ({ item, onPlayClick, onMoreInfoClick, type = 'episode' }) =
       onClick={() => onMoreInfoClick(item, type)}
     >
       <div className={`relative overflow-hidden rounded-lg border-2 transition-all duration-300 ${
-        isHovered ? 'border-yellow-400 shadow-lg shadow-yellow-400/30' : 'border-transparent'
+        isHovered ? 'border-yellow-400 shadow-[0_0_20px_rgba(234,179,8,0.5)]' : 'border-transparent'
       }`}>
-        {type === 'series' ? (
-          // Series card with gradient background
-          <div className={`w-full bg-gradient-to-br ${seriesColors[item.id] || 'from-gray-800 to-gray-600'} ${
-            type === 'series' ? 'h-52 md:h-64' : 'h-32 md:h-40'
-          } flex items-center justify-center`}>
-            <span className="text-white font-bold text-lg text-center px-2">{item.shortTitle}</span>
-          </div>
-        ) : (
-          // Episode card with thumbnail
-          <div className={`w-full bg-gradient-to-br from-gray-800 to-gray-700 ${
-            type === 'series' ? 'h-52 md:h-64' : 'h-32 md:h-40'
-          } flex items-center justify-center relative`}>
-            <img
-              src={item.thumbnail}
-              alt={title}
-              className="w-full h-full object-cover"
-              loading="lazy"
-              onError={(e) => {
-                e.target.style.display = 'none';
-              }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-          </div>
-        )}
+        {/* Card with actual image */}
+        <div className={`w-full relative ${
+          type === 'series' ? 'h-52 md:h-64' : 'h-32 md:h-40'
+        }`}>
+          <img
+            src={imageUrl}
+            alt={title}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+        </div>
         
         {/* Hover Overlay */}
         {isHovered && (
