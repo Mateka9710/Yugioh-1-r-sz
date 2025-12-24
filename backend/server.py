@@ -63,11 +63,20 @@ class User(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     username: str
     message_count: int = 0
+    avatar: str = ""
+    avatar_id: str = "yugi"
     created_at: datetime = Field(default_factory=datetime.utcnow)
     last_seen: datetime = Field(default_factory=datetime.utcnow)
 
 class UserCreate(BaseModel):
     username: str
+    avatar: str = ""
+    avatar_id: str = "yugi"
+
+class UserUpdate(BaseModel):
+    username: Optional[str] = None
+    avatar: Optional[str] = None
+    avatar_id: Optional[str] = None
 
 class UserResponse(BaseModel):
     id: str
