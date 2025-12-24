@@ -33,16 +33,16 @@ const HeroSection = ({ onPlayClick, onMoreInfoClick }) => {
         <div className="absolute inset-0 bg-gradient-to-br from-[#1a0a2e] via-[#0a0a12] to-[#0f1a0a]" />
         
         {/* Poster image on right side */}
-        <div className="absolute right-0 top-0 bottom-0 w-1/2 hidden md:block">
+        <div className="absolute right-0 top-0 bottom-0 w-2/3 hidden md:block overflow-hidden">
           <img 
             src={series.poster}
             alt={series.title}
-            className="w-full h-full object-cover opacity-60"
+            className="w-full h-full object-cover object-center opacity-70"
             onError={(e) => {
-              e.target.style.display = 'none';
+              e.target.style.opacity = '0';
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a12] via-[#0a0a12]/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a12] via-[#0a0a12]/60 to-transparent" />
         </div>
         {/* Animated Particles */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
