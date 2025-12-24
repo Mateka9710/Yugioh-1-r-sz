@@ -38,11 +38,14 @@ const Footer = () => {
       <div className="max-w-5xl mx-auto">
         {/* Logo */}
         <div className="flex items-center gap-2 mb-6">
-          <Star className="w-6 h-6 text-yellow-400 fill-yellow-400" />
-          <span className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500">
+          <MillenniumLogoSmall />
+          <span 
+            className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-yellow-400 to-orange-500 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]"
+            style={{ fontFamily: 'Arial Black, sans-serif' }}
+          >
             YU-GI-OH!
           </span>
-          <span className="text-xs text-yellow-400">MAGYARORSZÁG</span>
+          <span className="text-xs text-yellow-400 drop-shadow-[0_0_5px_rgba(234,179,8,0.4)]">MAGYARORSZÁG</span>
         </div>
 
         {/* Social Icons */}
