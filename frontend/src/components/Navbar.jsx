@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Bell, ChevronDown, Star } from 'lucide-react';
-import { navItems, profiles } from '../data/mockData';
+import { navItems } from '../data/mockData';
 
 const Navbar = ({ onSearch, user, onSwitchProfile }) => {
   const [isScrolled, setIsScrolled] = useState(false);
