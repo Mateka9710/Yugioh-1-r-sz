@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Search, Bell, ChevronDown, Eye } from 'lucide-react';
 import { navItems } from '../data/mockData';
 
@@ -41,6 +41,23 @@ const Navbar = ({ onSearch, user, onSwitchProfile }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const profileMenuRef = useRef(null);
+  const hideMenuTimeout = useRef(null);
+
+  // Handle profile menu with delay
+  const handleProfileEnter = () => {
+    if (hideMenuTimeout.current) {
+      clearTimeout(hideMenuTimeout.current);
+      hideMenuTimeout.current = null;
+    }
+    setShowProfileMenu(true);
+  };
+
+  const handleProfileLeave = () => {
+    hideMenuTimeout.current = setTimeout(() => {
+      setShowProfileMenu(false);
+    }, 500); // 500ms delay
+  };
   const profileMenuTimeout = useRef(null);
 
   const handleProfileMouseEnter = () => {
