@@ -160,57 +160,60 @@ const Navbar = ({ onSearch, user, onSwitchProfile }) => {
             onMouseEnter={() => setShowProfileMenu(true)}
             onMouseLeave={() => setShowProfileMenu(false)}
           >
-            <button className="flex items-center gap-1">
+            <button className="flex items-center gap-1 group">
               {user && user.avatar ? (
-                <img 
-                  src={user.avatar} 
-                  alt={user.username}
-                  className="w-8 h-8 rounded object-cover border border-yellow-400/30"
-                />
+                <div className="relative">
+                  <div className="absolute inset-0 bg-yellow-400/30 rounded blur group-hover:bg-yellow-400/50 transition-all" />
+                  <img 
+                    src={user.avatar} 
+                    alt={user.username}
+                    className="relative w-8 h-8 rounded object-cover border-2 border-yellow-400/50 group-hover:border-yellow-400 transition-all"
+                  />
+                </div>
               ) : (
-                <div className="w-8 h-8 rounded bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center">
-                  <Star className="w-5 h-5 text-black fill-black" />
+                <div className="w-8 h-8 rounded bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center shadow-[0_0_10px_rgba(234,179,8,0.5)]">
+                  <Eye className="w-5 h-5 text-black" />
                 </div>
               )}
               <ChevronDown className={`w-4 h-4 text-white transition-transform duration-300 ${showProfileMenu ? 'rotate-180' : ''}`} />
             </button>
 
             {showProfileMenu && (
-              <div className="absolute right-0 top-full mt-2 w-56 bg-black/95 border border-yellow-400/30 rounded-sm py-2">
+              <div className="absolute right-0 top-full mt-2 w-56 bg-[#0a0a12]/95 backdrop-blur-sm border border-yellow-400/30 rounded-lg py-2 shadow-[0_0_20px_rgba(234,179,8,0.2)]">
                 {user && (
                   <div className="px-4 py-3 border-b border-yellow-400/30">
                     <div className="flex items-center gap-3">
                       {user.avatar ? (
-                        <img src={user.avatar} alt={user.username} className="w-10 h-10 rounded object-cover" />
+                        <img src={user.avatar} alt={user.username} className="w-10 h-10 rounded object-cover border border-yellow-400/50" />
                       ) : (
                         <div className="w-10 h-10 rounded bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center">
-                          <Star className="w-6 h-6 text-black fill-black" />
+                          <Eye className="w-6 h-6 text-black" />
                         </div>
                       )}
                       <div>
-                        <p className="text-white font-semibold">{user.username}</p>
-                        <p className="text-xs" style={{ color: user.color }}>Lv.{user.level} - {user.title}</p>
+                        <p className="text-white font-semibold drop-shadow-[0_0_5px_rgba(255,255,255,0.3)]">{user.username}</p>
+                        <p className="text-xs drop-shadow-[0_0_8px_currentColor]" style={{ color: user.color }}>Lv.{user.level} - {user.title}</p>
                       </div>
                     </div>
                   </div>
                 )}
                 <button 
                   onClick={onSwitchProfile}
-                  className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 text-left flex items-center gap-2"
+                  className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 hover:bg-yellow-400/10 text-left flex items-center gap-2 transition-all"
                 >
-                  <Star className="w-4 h-4" />
+                  <Eye className="w-4 h-4" />
                   Profil váltás
                 </button>
-                <button className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 text-left">
+                <button className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 hover:bg-yellow-400/10 text-left transition-all">
                   Kedvencek
                 </button>
-                <button className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 text-left">
+                <button className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 hover:bg-yellow-400/10 text-left transition-all">
                   Súgóközpont
                 </button>
                 <div className="border-t border-yellow-400/30 mt-2 pt-2">
                   <button 
                     onClick={onSwitchProfile}
-                    className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 text-left"
+                    className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 hover:bg-yellow-400/10 text-left transition-all"
                   >
                     Kijelentkezés
                   </button>
