@@ -18,7 +18,7 @@ const LevelBadge = ({ level, title, color, size = 'sm' }) => {
   );
 };
 
-const GlobalChat = ({ user, onUserUpdate }) => {
+const GlobalChat = ({ user, token, onUserUpdate }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
@@ -76,25 +76,25 @@ const GlobalChat = ({ user, onUserUpdate }) => {
   // Send message
   const handleSendMessage = async (e) => {
     e.preventDefault();
-    if (!newMessage.trim() || !user) return;
+    if (!newMessage.trim() || !user || !token) return;
 
     setLoading(true);
     try {
       const response = await axios.post(`${API}/chat`, {
-        user_id: user.id,
+        profile_id: user.id,
         message: newMessage.trim()
+      }, {
+        headers: { 'Authorization': `Bearer ${token}` }
       });
       
       setMessages([...messages, response.data]);
       setNewMessage('');
       
-      // Update user info (level might have changed)
-      const userResponse = await axios.get(`${API}/users/${user.id}`);
+      // Update user info
       if (onUserUpdate) {
-        onUserUpdate(userResponse.data);
+        onUserUpdate();
       }
       
-      // Refresh leaderboard
       fetchLeaderboard();
     } catch (error) {
       console.error('Error sending message:', error);
