@@ -210,13 +210,13 @@ const GlobalChat = ({ user, token, onUserUpdate }) => {
                   <div
                     key={msg.id}
                     className={`p-2 rounded-lg ${
-                      msg.user_id === user.id ? 'bg-yellow-400/10 ml-8' : 'bg-white/5 mr-8'
+                      msg.profile_id === user.id ? 'bg-yellow-400/10 ml-8' : 'bg-white/5 mr-8'
                     }`}
                   >
                     <div className="flex items-center gap-2 mb-1">
                       <LevelBadge level={msg.level} title={msg.title} color={msg.color} />
                       <span className="text-sm font-semibold" style={{ color: msg.color }}>
-                        {msg.username}
+                        {msg.profile_name}
                       </span>
                       <span className="text-xs text-gray-500">{formatTime(msg.timestamp)}</span>
                     </div>
