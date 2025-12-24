@@ -162,21 +162,41 @@ const ProfileSelector = ({ profiles, onSelectProfile, onCreateProfile, onEditPro
 
   return (
     <div className="min-h-screen bg-[#0a0a12] flex flex-col items-center justify-center p-4">
+      {/* Animated background particles */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        {[...Array(30)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute w-1 h-1 bg-yellow-400 rounded-full"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              animation: `twinkle ${2 + Math.random() * 3}s infinite`,
+              animationDelay: `${Math.random() * 2}s`,
+              opacity: 0.3 + Math.random() * 0.4,
+            }}
+          />
+        ))}
+      </div>
+
       {/* Logo */}
-      <div className="flex items-center gap-2 mb-8">
-        <Star className="w-10 h-10 text-yellow-400 fill-yellow-400" />
+      <div className="flex items-center gap-3 mb-8 relative z-10">
+        <MillenniumLogo size="lg" />
         <div className="flex flex-col leading-none">
-          <span className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500">
+          <span 
+            className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-yellow-400 to-orange-500 drop-shadow-[0_0_20px_rgba(234,179,8,0.7)]"
+            style={{ fontFamily: 'Arial Black, sans-serif', letterSpacing: '2px' }}
+          >
             YU-GI-OH!
           </span>
-          <span className="text-sm text-yellow-400 tracking-wider">
+          <span className="text-sm text-yellow-400 tracking-[0.3em] drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]">
             MAGYARORSZÁG
           </span>
         </div>
       </div>
 
       {/* Title */}
-      <h1 className="text-4xl font-bold text-white mb-12">Ki néz most?</h1>
+      <h1 className="text-4xl font-bold text-white mb-12 drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]">Ki néz most?</h1>
 
       {/* Profiles Grid */}
       <div className="flex flex-wrap justify-center gap-6 mb-12">
