@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import HeroSection from '../components/HeroSection';
 import ContentRow from '../components/ContentRow';
@@ -6,11 +6,59 @@ import SeriesShowcase from '../components/SeriesShowcase';
 import Footer from '../components/Footer';
 import VideoModal from '../components/VideoModal';
 import DetailModal from '../components/DetailModal';
+import GlobalChat from '../components/GlobalChat';
+import LoginModal from '../components/LoginModal';
 import { episodes, yugiohSeries } from '../data/mockData';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 const HomePage = () => {
   const [videoModal, setVideoModal] = useState({ isOpen: false, videoId: '', title: '' });
   const [detailModal, setDetailModal] = useState({ isOpen: false, item: null, type: 'series' });
+  const [user, setUser] = useState(null);
+  const [showLogin, setShowLogin] = useState(false);
+  const [favorites, setFavorites] = useState([]);
+
+  // Load user from localStorage on mount
+  useEffect(() => {
+    const savedUser = localStorage.getItem('yugioh_user');
+    if (savedUser) {
+      const parsedUser = JSON.parse(savedUser);
+      // Refresh user data from server
+      refreshUser(parsedUser.id);
+    } else {
+      // Show login after 2 seconds
+      setTimeout(() => setShowLogin(true), 2000);
+    }
+  }, []);
+
+  // Refresh user data
+  const refreshUser = async (userId) => {
+    try {
+      const response = await axios.get(`${API}/users/${userId}`);
+      setUser(response.data);
+      localStorage.setItem('yugioh_user', JSON.stringify(response.data));
+      
+      // Load favorites
+      const favResponse = await axios.get(`${API}/favorites/${userId}`);
+      setFavorites(favResponse.data);
+    } catch (error) {
+      console.error('Error refreshing user:', error);
+      localStorage.removeItem('yugioh_user');
+      setShowLogin(true);
+    }
+  };
+
+  const handleLogin = (userData) => {
+    setUser(userData);
+  };
+
+  const handleUserUpdate = (userData) => {
+    setUser(userData);
+    localStorage.setItem('yugioh_user', JSON.stringify(userData));
+  };
 
   const handlePlayClick = (item) => {
     // Determine videoId based on item type
