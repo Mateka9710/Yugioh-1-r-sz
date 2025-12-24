@@ -1,5 +1,30 @@
 import React from 'react';
-import { Facebook, Instagram, Twitter, Youtube, Star } from 'lucide-react';
+import { Facebook, Instagram, Twitter, Youtube, Eye } from 'lucide-react';
+
+// Custom Millennium Eye Logo Component
+const MillenniumLogoSmall = () => (
+  <div className="relative w-7 h-7 flex items-center justify-center">
+    <div className="absolute inset-0 bg-yellow-400/20 rounded-full blur-sm" />
+    <svg viewBox="0 0 100 100" className="w-6 h-6 relative z-10 drop-shadow-[0_0_8px_rgba(234,179,8,0.6)]">
+      <polygon 
+        points="50,5 95,90 5,90" 
+        fill="url(#goldGradient3)" 
+        stroke="#fbbf24" 
+        strokeWidth="2"
+      />
+      <ellipse cx="50" cy="55" rx="20" ry="12" fill="#0a0a12" />
+      <ellipse cx="50" cy="55" rx="12" ry="8" fill="#eab308" />
+      <circle cx="50" cy="55" r="5" fill="#0a0a12" />
+      <defs>
+        <linearGradient id="goldGradient3" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#fbbf24" />
+          <stop offset="50%" stopColor="#f59e0b" />
+          <stop offset="100%" stopColor="#d97706" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+);
 
 const Footer = () => {
   const footerLinks = [
