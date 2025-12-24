@@ -85,6 +85,8 @@ class UserResponse(BaseModel):
     level: int
     title: str
     color: str
+    avatar: str
+    avatar_id: str
     next_threshold: Optional[int]
     created_at: datetime
 
