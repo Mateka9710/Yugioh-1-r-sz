@@ -7,8 +7,8 @@ import Footer from '../components/Footer';
 import VideoModal from '../components/VideoModal';
 import DetailModal from '../components/DetailModal';
 import GlobalChat from '../components/GlobalChat';
-import LoginModal from '../components/LoginModal';
-import { episodes, yugiohSeries } from '../data/mockData';
+import ProfileSelector from '../components/ProfileSelector';
+import { episodes, yugiohSeries, avatarOptions } from '../data/mockData';
 import axios from 'axios';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -18,46 +18,112 @@ const HomePage = () => {
   const [videoModal, setVideoModal] = useState({ isOpen: false, videoId: '', title: '' });
   const [detailModal, setDetailModal] = useState({ isOpen: false, item: null, type: 'series' });
   const [user, setUser] = useState(null);
-  const [showLogin, setShowLogin] = useState(false);
+  const [profiles, setProfiles] = useState([]);
+  const [showProfileSelector, setShowProfileSelector] = useState(true);
   const [favorites, setFavorites] = useState([]);
 
-  // Load user from localStorage on mount
+  // Load profiles from localStorage on mount
   useEffect(() => {
-    const savedUser = localStorage.getItem('yugioh_user');
-    if (savedUser) {
-      const parsedUser = JSON.parse(savedUser);
-      // Refresh user data from server
-      refreshUser(parsedUser.id);
-    } else {
-      // Show login after 2 seconds
-      setTimeout(() => setShowLogin(true), 2000);
+    const savedProfiles = localStorage.getItem('yugioh_profiles');
+    const activeProfile = localStorage.getItem('yugioh_active_profile');
+    
+    if (savedProfiles) {
+      const parsedProfiles = JSON.parse(savedProfiles);
+      setProfiles(parsedProfiles);
+      
+      if (activeProfile) {
+        const profile = parsedProfiles.find(p => p.id === activeProfile);
+        if (profile) {
+          handleSelectProfile(profile);
+          return;
+        }
+      }
     }
+    
+    // Show profile selector if no active profile
+    setShowProfileSelector(true);
   }, []);
 
-  // Refresh user data
-  const refreshUser = async (userId) => {
+  // Handle profile selection
+  const handleSelectProfile = async (profile) => {
     try {
-      const response = await axios.get(`${API}/users/${userId}`);
+      // Sync profile with server
+      const response = await axios.post(`${API}/profiles/sync`, {
+        name: profile.name,
+        avatar: profile.avatar,
+        avatarId: profile.avatarId
+      });
+      
       setUser(response.data);
-      localStorage.setItem('yugioh_user', JSON.stringify(response.data));
+      localStorage.setItem('yugioh_active_profile', profile.id);
+      setShowProfileSelector(false);
       
       // Load favorites
-      const favResponse = await axios.get(`${API}/favorites/${userId}`);
-      setFavorites(favResponse.data);
+      try {
+        const favResponse = await axios.get(`${API}/favorites/${response.data.id}`);
+        setFavorites(favResponse.data);
+      } catch (err) {
+        console.error('Error loading favorites:', err);
+      }
     } catch (error) {
-      console.error('Error refreshing user:', error);
-      localStorage.removeItem('yugioh_user');
-      setShowLogin(true);
+      console.error('Error syncing profile:', error);
+      // Still allow local usage
+      setUser({
+        id: profile.id,
+        username: profile.name,
+        avatar: profile.avatar,
+        avatar_id: profile.avatarId,
+        message_count: 0,
+        level: 1,
+        title: 'Kezdő Párbajozó',
+        color: '#808080',
+        next_threshold: 10
+      });
+      localStorage.setItem('yugioh_active_profile', profile.id);
+      setShowProfileSelector(false);
     }
   };
 
-  const handleLogin = (userData) => {
-    setUser(userData);
+  // Create new profile
+  const handleCreateProfile = (profileData) => {
+    const newProfile = {
+      id: `profile_${Date.now()}`,
+      name: profileData.name,
+      avatar: profileData.avatar,
+      avatarId: profileData.avatarId
+    };
+    
+    const updatedProfiles = [...profiles, newProfile];
+    setProfiles(updatedProfiles);
+    localStorage.setItem('yugioh_profiles', JSON.stringify(updatedProfiles));
+    
+    // Auto-select the new profile
+    handleSelectProfile(newProfile);
+  };
+
+  // Edit profile
+  const handleEditProfile = (updatedProfile) => {
+    const updatedProfiles = profiles.map(p => 
+      p.id === updatedProfile.id ? updatedProfile : p
+    );
+    setProfiles(updatedProfiles);
+    localStorage.setItem('yugioh_profiles', JSON.stringify(updatedProfiles));
+    
+    // If editing active profile, update user too
+    if (user && user.username === updatedProfile.name) {
+      handleSelectProfile(updatedProfile);
+    }
+  };
+
+  // Switch profile
+  const handleSwitchProfile = () => {
+    setShowProfileSelector(true);
+    setUser(null);
+    localStorage.removeItem('yugioh_active_profile');
   };
 
   const handleUserUpdate = (userData) => {
     setUser(userData);
-    localStorage.setItem('yugioh_user', JSON.stringify(userData));
   };
 
   const handlePlayClick = (item) => {
