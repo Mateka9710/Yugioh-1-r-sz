@@ -66,17 +66,17 @@ const Navbar = ({ onSearch, user, onSwitchProfile }) => {
       <div className="flex items-center justify-between px-4 md:px-12 py-3">
         {/* Left Section */}
         <div className="flex items-center gap-6">
-          {/* Yu-Gi-Oh! Logo */}
-          <div className="flex items-center gap-2 cursor-pointer">
-            <div className="relative">
-              <Star className="w-8 h-8 text-yellow-400 fill-yellow-400" />
-              <Star className="w-4 h-4 text-yellow-400 fill-yellow-400 absolute -top-1 -right-1" />
-            </div>
+          {/* Yu-Gi-Oh! Logo with Millennium Eye */}
+          <div className="flex items-center gap-2 cursor-pointer group">
+            <MillenniumLogo />
             <div className="flex flex-col leading-none">
-              <span className="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500" style={{ fontFamily: 'Arial Black, sans-serif' }}>
+              <span 
+                className="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-yellow-400 to-orange-500 drop-shadow-[0_0_15px_rgba(234,179,8,0.6)] group-hover:drop-shadow-[0_0_25px_rgba(234,179,8,0.9)] transition-all duration-300" 
+                style={{ fontFamily: 'Arial Black, sans-serif', letterSpacing: '1px' }}
+              >
                 YU-GI-OH!
               </span>
-              <span className="text-[10px] md:text-xs text-yellow-400 tracking-wider">
+              <span className="text-[10px] md:text-xs text-yellow-400 tracking-[0.2em] drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]">
                 MAGYARORSZÁG
               </span>
             </div>
