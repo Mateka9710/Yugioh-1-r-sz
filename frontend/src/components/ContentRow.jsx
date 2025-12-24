@@ -43,17 +43,30 @@ const ContentCard = ({ item, onPlayClick, onMoreInfoClick, type = 'episode' }) =
       <div className={`relative overflow-hidden rounded-lg border-2 transition-all duration-300 ${
         isHovered ? 'border-yellow-400 shadow-lg shadow-yellow-400/30' : 'border-transparent'
       }`}>
-        <img
-          src={imageUrl}
-          alt={title}
-          className={`w-full object-cover transition-all duration-300 ${
+        {type === 'series' ? (
+          // Series card with gradient background
+          <div className={`w-full bg-gradient-to-br ${seriesColors[item.id] || 'from-gray-800 to-gray-600'} ${
             type === 'series' ? 'h-52 md:h-64' : 'h-32 md:h-40'
-          }`}
-          loading="lazy"
-          onError={(e) => {
-            e.target.src = 'https://via.placeholder.com/300x400/1a1a2e/eab308?text=Yu-Gi-Oh!';
-          }}
-        />
+          } flex items-center justify-center`}>
+            <span className="text-white font-bold text-lg text-center px-2">{item.shortTitle}</span>
+          </div>
+        ) : (
+          // Episode card with thumbnail
+          <div className={`w-full bg-gradient-to-br from-gray-800 to-gray-700 ${
+            type === 'series' ? 'h-52 md:h-64' : 'h-32 md:h-40'
+          } flex items-center justify-center relative`}>
+            <img
+              src={item.thumbnail}
+              alt={title}
+              className="w-full h-full object-cover"
+              loading="lazy"
+              onError={(e) => {
+                e.target.style.display = 'none';
+              }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          </div>
+        )}
         
         {/* Hover Overlay */}
         {isHovered && (
