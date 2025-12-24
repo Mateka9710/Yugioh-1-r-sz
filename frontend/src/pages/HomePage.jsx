@@ -8,8 +8,8 @@ import VideoModal from '../components/VideoModal';
 import DetailModal from '../components/DetailModal';
 import GlobalChat from '../components/GlobalChat';
 import ProfileSelector from '../components/ProfileSelector';
-import { episodes, yugiohSeries, avatarOptions } from '../data/mockData';
-import axios from 'axios';
+import AuthScreen from '../components/AuthScreen';
+import { episodes, yugiohSeries } from '../data/mockData';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -17,126 +17,212 @@ const API = `${BACKEND_URL}/api`;
 const HomePage = () => {
   const [videoModal, setVideoModal] = useState({ isOpen: false, videoId: '', title: '' });
   const [detailModal, setDetailModal] = useState({ isOpen: false, item: null, type: 'series' });
-  const [user, setUser] = useState(null);
+  
+  // Auth state
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [account, setAccount] = useState(null);
+  const [token, setToken] = useState(null);
+  
+  // Profile state
   const [profiles, setProfiles] = useState([]);
-  const [showProfileSelector, setShowProfileSelector] = useState(true);
-  const [favorites, setFavorites] = useState([]);
+  const [activeProfile, setActiveProfile] = useState(null);
+  const [showProfileSelector, setShowProfileSelector] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  // Load profiles from localStorage on mount
+  // Check auth on mount
   useEffect(() => {
-    const savedProfiles = localStorage.getItem('yugioh_profiles');
-    const activeProfile = localStorage.getItem('yugioh_active_profile');
-    
-    if (savedProfiles) {
-      const parsedProfiles = JSON.parse(savedProfiles);
-      setProfiles(parsedProfiles);
-      
-      if (activeProfile) {
-        const profile = parsedProfiles.find(p => p.id === activeProfile);
-        if (profile) {
-          handleSelectProfile(profile);
-          return;
-        }
-      }
-    }
-    
-    // Show profile selector if no active profile
-    setShowProfileSelector(true);
+    checkAuth();
   }, []);
 
-  // Handle profile selection
-  const handleSelectProfile = async (profile) => {
-    try {
-      // Sync profile with server
-      const response = await axios.post(`${API}/profiles/sync`, {
-        name: profile.name,
-        avatar: profile.avatar,
-        avatarId: profile.avatarId
-      });
-      
-      setUser(response.data);
-      localStorage.setItem('yugioh_active_profile', profile.id);
-      setShowProfileSelector(false);
-      
-      // Load favorites
+  const checkAuth = async () => {
+    const savedToken = localStorage.getItem('yugioh_token');
+    const savedAccount = localStorage.getItem('yugioh_account');
+    const savedProfileId = localStorage.getItem('yugioh_active_profile');
+
+    if (savedToken && savedAccount) {
       try {
-        const favResponse = await axios.get(`${API}/favorites/${response.data.id}`);
-        setFavorites(favResponse.data);
-      } catch (err) {
-        console.error('Error loading favorites:', err);
+        // Verify token
+        const response = await fetch(`${API}/auth/me`, {
+          headers: { 'Authorization': `Bearer ${savedToken}` }
+        });
+
+        if (response.ok) {
+          const accountData = JSON.parse(savedAccount);
+          setToken(savedToken);
+          setAccount(accountData);
+          setIsAuthenticated(true);
+
+          // Load profiles
+          await loadProfiles(savedToken, savedProfileId);
+        } else {
+          // Token invalid
+          handleLogout();
+        }
+      } catch (error) {
+        console.error('Auth check error:', error);
+        handleLogout();
+      }
+    }
+    setLoading(false);
+  };
+
+  const loadProfiles = async (authToken, activeProfileId = null) => {
+    try {
+      const response = await fetch(`${API}/profiles`, {
+        headers: { 'Authorization': `Bearer ${authToken}` }
+      });
+
+      if (response.ok) {
+        const profilesData = await response.json();
+        setProfiles(profilesData);
+
+        // Restore active profile
+        if (activeProfileId) {
+          const active = profilesData.find(p => p.id === activeProfileId);
+          if (active) {
+            setActiveProfile(active);
+            setShowProfileSelector(false);
+            return;
+          }
+        }
+        
+        // Show profile selector if no active profile
+        setShowProfileSelector(true);
       }
     } catch (error) {
-      console.error('Error syncing profile:', error);
-      // Still allow local usage
-      setUser({
-        id: profile.id,
-        username: profile.name,
-        avatar: profile.avatar,
-        avatar_id: profile.avatarId,
-        message_count: 0,
-        level: 1,
-        title: 'Kezdő Párbajozó',
-        color: '#808080',
-        next_threshold: 10
+      console.error('Error loading profiles:', error);
+    }
+  };
+
+  const handleAuthSuccess = async (data) => {
+    setToken(data.access_token);
+    setAccount(data.user);
+    setIsAuthenticated(true);
+    await loadProfiles(data.access_token);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('yugioh_token');
+    localStorage.removeItem('yugioh_account');
+    localStorage.removeItem('yugioh_active_profile');
+    setToken(null);
+    setAccount(null);
+    setIsAuthenticated(false);
+    setProfiles([]);
+    setActiveProfile(null);
+    setShowProfileSelector(false);
+  };
+
+  const handleSelectProfile = (profile) => {
+    setActiveProfile(profile);
+    localStorage.setItem('yugioh_active_profile', profile.id);
+    setShowProfileSelector(false);
+  };
+
+  const handleCreateProfile = async (profileData) => {
+    try {
+      const response = await fetch(`${API}/profiles`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          name: profileData.name,
+          avatar: profileData.avatar,
+          avatar_id: profileData.avatarId
+        })
       });
-      localStorage.setItem('yugioh_active_profile', profile.id);
-      setShowProfileSelector(false);
+
+      if (response.ok) {
+        const newProfile = await response.json();
+        setProfiles([...profiles, newProfile]);
+        handleSelectProfile(newProfile);
+      }
+    } catch (error) {
+      console.error('Error creating profile:', error);
     }
   };
 
-  // Create new profile
-  const handleCreateProfile = (profileData) => {
-    const newProfile = {
-      id: `profile_${Date.now()}`,
-      name: profileData.name,
-      avatar: profileData.avatar,
-      avatarId: profileData.avatarId
-    };
-    
-    const updatedProfiles = [...profiles, newProfile];
-    setProfiles(updatedProfiles);
-    localStorage.setItem('yugioh_profiles', JSON.stringify(updatedProfiles));
-    
-    // Auto-select the new profile
-    handleSelectProfile(newProfile);
-  };
+  const handleEditProfile = async (profileData) => {
+    try {
+      const response = await fetch(`${API}/profiles/${profileData.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          name: profileData.name,
+          avatar: profileData.avatar,
+          avatar_id: profileData.avatarId
+        })
+      });
 
-  // Edit profile
-  const handleEditProfile = (updatedProfile) => {
-    const updatedProfiles = profiles.map(p => 
-      p.id === updatedProfile.id ? updatedProfile : p
-    );
-    setProfiles(updatedProfiles);
-    localStorage.setItem('yugioh_profiles', JSON.stringify(updatedProfiles));
-    
-    // If editing active profile, update user too
-    if (user && user.username === updatedProfile.name) {
-      handleSelectProfile(updatedProfile);
+      if (response.ok) {
+        const updatedProfile = await response.json();
+        setProfiles(profiles.map(p => p.id === profileData.id ? updatedProfile : p));
+        if (activeProfile?.id === profileData.id) {
+          setActiveProfile(updatedProfile);
+        }
+      }
+    } catch (error) {
+      console.error('Error updating profile:', error);
     }
   };
 
-  // Switch profile
+  const handleDeleteProfile = async (profileId) => {
+    try {
+      const response = await fetch(`${API}/profiles/${profileId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (response.ok) {
+        const newProfiles = profiles.filter(p => p.id !== profileId);
+        setProfiles(newProfiles);
+        
+        // If deleted active profile, select first remaining
+        if (activeProfile?.id === profileId && newProfiles.length > 0) {
+          handleSelectProfile(newProfiles[0]);
+        }
+      }
+    } catch (error) {
+      console.error('Error deleting profile:', error);
+    }
+  };
+
   const handleSwitchProfile = () => {
     setShowProfileSelector(true);
-    setUser(null);
+    setActiveProfile(null);
     localStorage.removeItem('yugioh_active_profile');
   };
 
-  const handleUserUpdate = (userData) => {
-    setUser(userData);
+  const handleProfileUpdate = async () => {
+    if (activeProfile && token) {
+      try {
+        const response = await fetch(`${API}/profiles/${activeProfile.id}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (response.ok) {
+          const updatedProfile = await response.json();
+          setActiveProfile(updatedProfile);
+          setProfiles(profiles.map(p => p.id === activeProfile.id ? updatedProfile : p));
+        }
+      } catch (error) {
+        console.error('Error updating profile:', error);
+      }
+    }
   };
 
   const handlePlayClick = (item) => {
-    // Determine videoId based on item type
     let videoId = '';
     let title = '';
 
     if (item.youtubeId) {
-      // Episode
       videoId = item.youtubeId;
       title = `${item.number}. ${item.title}`;
     } else if (item.youtubePlaylist) {
-      // Series - use first episode
       const seriesEpisodes = episodes[item.id];
       if (seriesEpisodes && seriesEpisodes.length > 0) {
         videoId = seriesEpisodes[0].youtubeId;
@@ -162,7 +248,24 @@ const HomePage = () => {
     setDetailModal({ isOpen: false, item: null, type: 'series' });
   };
 
-  // Show profile selector
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#0a0a12] flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 mx-auto mb-4 border-4 border-yellow-400 border-t-transparent rounded-full animate-spin" />
+          <p className="text-yellow-400">Betöltés...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Auth screen
+  if (!isAuthenticated) {
+    return <AuthScreen onAuthSuccess={handleAuthSuccess} />;
+  }
+
+  // Profile selector
   if (showProfileSelector) {
     return (
       <ProfileSelector
@@ -170,13 +273,15 @@ const HomePage = () => {
         onSelectProfile={handleSelectProfile}
         onCreateProfile={handleCreateProfile}
         onEditProfile={handleEditProfile}
+        onDeleteProfile={handleDeleteProfile}
+        onLogout={handleLogout}
       />
     );
   }
 
   return (
     <div className="min-h-screen bg-[#0a0a12]">
-      <Navbar user={user} onSwitchProfile={handleSwitchProfile} />
+      <Navbar user={activeProfile} onSwitchProfile={handleSwitchProfile} />
       
       <main>
         <HeroSection
@@ -185,7 +290,6 @@ const HomePage = () => {
         />
 
         <div className="relative -mt-24 z-10">
-          {/* Series Row */}
           <ContentRow
             title="Sorozatok"
             items={yugiohSeries}
@@ -194,13 +298,11 @@ const HomePage = () => {
             type="series"
           />
 
-          {/* Series Showcase */}
           <SeriesShowcase
             onPlayClick={handlePlayClick}
             onMoreInfoClick={handleMoreInfoClick}
           />
 
-          {/* DM Episodes */}
           <ContentRow
             title="Yu-Gi-Oh! Duel Monsters - Epizódok"
             items={episodes.dm}
@@ -209,7 +311,6 @@ const HomePage = () => {
             type="episode"
           />
 
-          {/* GX Episodes */}
           <ContentRow
             title="Yu-Gi-Oh! GX - Epizódok"
             items={episodes.gx}
@@ -218,7 +319,6 @@ const HomePage = () => {
             type="episode"
           />
 
-          {/* 5D's Episodes */}
           <ContentRow
             title="Yu-Gi-Oh! 5D's - Epizódok"
             items={episodes['5ds']}
@@ -231,10 +331,12 @@ const HomePage = () => {
 
       <Footer />
 
-      {/* Global Chat */}
-      <GlobalChat user={user} onUserUpdate={handleUserUpdate} />
+      <GlobalChat 
+        user={activeProfile} 
+        token={token}
+        onUserUpdate={handleProfileUpdate} 
+      />
 
-      {/* Video Modal */}
       {videoModal.isOpen && (
         <VideoModal
           videoId={videoModal.videoId}
@@ -243,7 +345,6 @@ const HomePage = () => {
         />
       )}
 
-      {/* Detail Modal */}
       {detailModal.isOpen && detailModal.item && (
         <DetailModal
           item={detailModal.item}
