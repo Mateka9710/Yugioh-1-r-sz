@@ -162,9 +162,21 @@ const HomePage = () => {
     setDetailModal({ isOpen: false, item: null, type: 'series' });
   };
 
+  // Show profile selector
+  if (showProfileSelector) {
+    return (
+      <ProfileSelector
+        profiles={profiles}
+        onSelectProfile={handleSelectProfile}
+        onCreateProfile={handleCreateProfile}
+        onEditProfile={handleEditProfile}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#0a0a12]">
-      <Navbar />
+      <Navbar user={user} onSwitchProfile={handleSwitchProfile} />
       
       <main>
         <HeroSection
