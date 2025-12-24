@@ -1,6 +1,37 @@
 import React, { useState } from 'react';
-import { Star, Plus, Edit2, Check, X } from 'lucide-react';
+import { Plus, Edit2, Check, X, Eye } from 'lucide-react';
 import { avatarOptions } from '../data/mockData';
+
+// Custom Millennium Eye Logo Component
+const MillenniumLogo = ({ size = 'lg' }) => {
+  const sizeClasses = size === 'lg' ? 'w-12 h-12' : 'w-8 h-8';
+  return (
+    <div className={`relative ${sizeClasses} flex items-center justify-center`}>
+      <div className="absolute inset-0 bg-yellow-400/30 rounded-full blur-md animate-pulse" />
+      <svg viewBox="0 0 100 100" className={`${sizeClasses} relative z-10 drop-shadow-[0_0_15px_rgba(234,179,8,0.8)]`}>
+        <polygon 
+          points="50,5 95,90 5,90" 
+          fill="url(#goldGradient2)" 
+          stroke="#fbbf24" 
+          strokeWidth="2"
+        />
+        <ellipse cx="50" cy="55" rx="20" ry="12" fill="#0a0a12" />
+        <ellipse cx="50" cy="55" rx="12" ry="8" fill="#eab308" />
+        <circle cx="50" cy="55" r="5" fill="#0a0a12" />
+        <circle cx="52" cy="53" r="2" fill="#fff" />
+        <path d="M30 55 Q25 70 35 75" stroke="#eab308" strokeWidth="2" fill="none" />
+        <path d="M70 55 Q75 70 65 75" stroke="#eab308" strokeWidth="2" fill="none" />
+        <defs>
+          <linearGradient id="goldGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#fbbf24" />
+            <stop offset="50%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#d97706" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  );
+};
 
 const ProfileSelector = ({ profiles, onSelectProfile, onCreateProfile, onEditProfile }) => {
   const [isCreating, setIsCreating] = useState(false);
