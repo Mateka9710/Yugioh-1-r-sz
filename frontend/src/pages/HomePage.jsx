@@ -234,13 +234,6 @@ const HomePage = () => {
       {/* Global Chat */}
       <GlobalChat user={user} onUserUpdate={handleUserUpdate} />
 
-      {/* Login Modal */}
-      <LoginModal
-        isOpen={showLogin && !user}
-        onClose={() => setShowLogin(false)}
-        onLogin={handleLogin}
-      />
-
       {/* Video Modal */}
       {videoModal.isOpen && (
         <VideoModal
