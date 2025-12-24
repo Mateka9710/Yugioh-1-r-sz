@@ -20,7 +20,7 @@ export const yugiohSeries = [
     genres: ['Anime', 'Akció', 'Fantasy', 'Kaland'],
     banner: 'https://customer-assets.emergentagent.com/job_fec33695-bc84-4a61-8892-77b3aa201325/artifacts/2mqal3ew_yugi.jpg',
     poster: 'https://customer-assets.emergentagent.com/job_fec33695-bc84-4a61-8892-77b3aa201325/artifacts/2mqal3ew_yugi.jpg',
-    thumbnail: 'https://i.ytimg.com/vi/1CgRmOI4zQA/hqdefault.jpg',
+    thumbnail: 'https://customer-assets.emergentagent.com/job_fec33695-bc84-4a61-8892-77b3aa201325/artifacts/2mqal3ew_yugi.jpg',
     characters: ['Yugi Mutou', 'Seto Kaiba', 'Joey Wheeler', 'Tea Gardner', 'Yami Yugi'],
     youtubePlaylist: 'PLMBTl5yXyrGQ68hpMsXl2lUaT5cHopDvH',
   },
@@ -33,9 +33,9 @@ export const yugiohSeries = [
     episodes: 180,
     rating: 88,
     genres: ['Anime', 'Akció', 'Fantasy', 'Iskola'],
-    banner: 'https://static.wikia.nocookie.net/yugioh/images/c/c1/GX_Group.png',
-    poster: 'https://upload.wikimedia.org/wikipedia/en/d/d5/Yu-Gi-Oh%21_GX.jpg',
-    thumbnail: 'https://i.ytimg.com/vi/NCW7PGEs6Dw/hqdefault.jpg',
+    banner: 'https://customer-assets.emergentagent.com/job_fec33695-bc84-4a61-8892-77b3aa201325/artifacts/m8dp546h_11.jpg',
+    poster: 'https://customer-assets.emergentagent.com/job_fec33695-bc84-4a61-8892-77b3aa201325/artifacts/m8dp546h_11.jpg',
+    thumbnail: 'https://customer-assets.emergentagent.com/job_fec33695-bc84-4a61-8892-77b3aa201325/artifacts/m8dp546h_11.jpg',
     characters: ['Jaden Yuki', 'Syrus Truesdale', 'Chazz Princeton', 'Alexis Rhodes', 'Zane Truesdale'],
     youtubePlaylist: 'PLfhHPvJ3Vw3_L2X0Y0rJxc9A7k4Tgp9wF',
   },
@@ -48,12 +48,19 @@ export const yugiohSeries = [
     episodes: 154,
     rating: 90,
     genres: ['Anime', 'Akció', 'Sci-Fi', 'Fantasy'],
-    banner: 'https://static.wikia.nocookie.net/yugioh/images/e/e4/5Ds_Group.png',
-    poster: 'https://upload.wikimedia.org/wikipedia/en/3/30/Yu-Gi-Oh%21_5Ds.png',
-    thumbnail: 'https://i.ytimg.com/vi/XKi28xnZ-KE/hqdefault.jpg',
+    banner: 'https://customer-assets.emergentagent.com/job_fec33695-bc84-4a61-8892-77b3aa201325/artifacts/e1lob406_5d.jpg',
+    poster: 'https://customer-assets.emergentagent.com/job_fec33695-bc84-4a61-8892-77b3aa201325/artifacts/e1lob406_5d.jpg',
+    thumbnail: 'https://customer-assets.emergentagent.com/job_fec33695-bc84-4a61-8892-77b3aa201325/artifacts/e1lob406_5d.jpg',
     characters: ['Yusei Fudo', 'Jack Atlas', 'Crow Hogan', 'Akiza Izinski', 'Leo & Luna'],
     youtubePlaylist: 'PLfhHPvJ3Vw3_jO_aw9v3Tqn7G3VhsT_vR',
   },
+];
+
+// Avatar options for profile selection
+export const avatarOptions = [
+  { id: 'yugi', name: 'Yugi Mutou', image: 'https://customer-assets.emergentagent.com/job_fec33695-bc84-4a61-8892-77b3aa201325/artifacts/2mqal3ew_yugi.jpg', series: 'dm' },
+  { id: 'jaden', name: 'Jaden Yuki', image: 'https://customer-assets.emergentagent.com/job_fec33695-bc84-4a61-8892-77b3aa201325/artifacts/m8dp546h_11.jpg', series: 'gx' },
+  { id: 'yusei', name: 'Yusei Fudo', image: 'https://customer-assets.emergentagent.com/job_fec33695-bc84-4a61-8892-77b3aa201325/artifacts/e1lob406_5d.jpg', series: '5ds' },
 ];
 
 // Episodes for each series
