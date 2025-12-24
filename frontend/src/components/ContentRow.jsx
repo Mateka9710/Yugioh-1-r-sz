@@ -5,6 +5,13 @@ const ContentCard = ({ item, onPlayClick, onMoreInfoClick, type = 'episode' }) =
   const [isHovered, setIsHovered] = useState(false);
   const [hoverTimeout, setHoverTimeout] = useState(null);
 
+  // Color themes for series
+  const seriesColors = {
+    dm: 'from-purple-800 to-yellow-600',
+    gx: 'from-red-800 to-orange-500',
+    '5ds': 'from-blue-800 to-cyan-500',
+  };
+
   const handleMouseEnter = () => {
     const timeout = setTimeout(() => setIsHovered(true), 300);
     setHoverTimeout(timeout);
@@ -20,8 +27,7 @@ const ContentCard = ({ item, onPlayClick, onMoreInfoClick, type = 'episode' }) =
     onPlayClick(item);
   };
 
-  // Determine image based on type
-  const imageUrl = type === 'series' ? item.poster : item.thumbnail;
+  // Determine display based on type
   const title = type === 'series' ? item.shortTitle : `${item.number}. ${item.title}`;
   const subtitle = type === 'series' ? `${item.episodes} epizód` : item.duration;
 
