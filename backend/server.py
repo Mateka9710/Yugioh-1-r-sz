@@ -247,10 +247,55 @@ async def get_users():
             level=level_info["level"],
             title=level_info["title"],
             color=level_info["color"],
+            avatar=user.avatar,
+            avatar_id=user.avatar_id,
             next_threshold=level_info["next_threshold"],
             created_at=user.created_at
         ))
     return result
+
+# Profiles endpoints (local profiles for device)
+@api_router.get("/profiles")
+async def get_profiles():
+    """Get all available profiles - these are stored client-side"""
+    return {"message": "Profiles are managed client-side"}
+
+@api_router.post("/profiles/sync")
+async def sync_profile(profile_data: dict):
+    """Sync profile with server user"""
+    username = profile_data.get("name")
+    avatar = profile_data.get("avatar", "")
+    avatar_id = profile_data.get("avatarId", "yugi")
+    
+    if not username:
+        raise HTTPException(status_code=400, detail="Profile name is required")
+    
+    # Check if user exists
+    existing = await db.users.find_one({"username": username})
+    if existing:
+        # Update avatar if changed
+        await db.users.update_one(
+            {"username": username},
+            {"$set": {"avatar": avatar, "avatar_id": avatar_id, "last_seen": datetime.utcnow()}}
+        )
+        user = User(**(await db.users.find_one({"username": username})))
+    else:
+        user = User(username=username, avatar=avatar, avatar_id=avatar_id)
+        await db.users.insert_one(user.dict())
+    
+    level_info = get_level_info(user.message_count)
+    return UserResponse(
+        id=user.id,
+        username=user.username,
+        message_count=user.message_count,
+        level=level_info["level"],
+        title=level_info["title"],
+        color=level_info["color"],
+        avatar=user.avatar,
+        avatar_id=user.avatar_id,
+        next_threshold=level_info["next_threshold"],
+        created_at=user.created_at
+    )
 
 # Chat endpoints
 @api_router.post("/chat", response_model=ChatMessageResponse)
