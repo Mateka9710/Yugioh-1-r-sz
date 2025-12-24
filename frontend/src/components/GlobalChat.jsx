@@ -116,7 +116,7 @@ const GlobalChat = ({ user, onUserUpdate }) => {
       {/* Chat Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 flex items-center justify-center shadow-lg shadow-yellow-400/30 hover:scale-110 transition-transform"
+        className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 flex items-center justify-center shadow-lg shadow-yellow-400/30 hover:scale-110 transition-transform"
       >
         {isOpen ? (
           <X className="w-6 h-6 text-black" />
