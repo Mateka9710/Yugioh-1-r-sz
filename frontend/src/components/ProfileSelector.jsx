@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Edit2, Check, X, Eye } from 'lucide-react';
+import { Plus, Edit2, Check, X, Eye, Trash2, AlertTriangle } from 'lucide-react';
 import { avatarOptions } from '../data/mockData';
 
 // Custom Millennium Eye Logo Component
@@ -33,10 +33,12 @@ const MillenniumLogo = ({ size = 'lg' }) => {
   );
 };
 
-const ProfileSelector = ({ profiles, onSelectProfile, onCreateProfile, onEditProfile }) => {
+const ProfileSelector = ({ profiles, onSelectProfile, onCreateProfile, onEditProfile, onDeleteProfile, onLogout }) => {
   const [isCreating, setIsCreating] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isManaging, setIsManaging] = useState(false);
   const [editingProfile, setEditingProfile] = useState(null);
+  const [deletingProfile, setDeletingProfile] = useState(null);
   const [newProfileName, setNewProfileName] = useState('');
   const [selectedAvatar, setSelectedAvatar] = useState(avatarOptions[0]);
 
@@ -67,22 +69,68 @@ const ProfileSelector = ({ profiles, onSelectProfile, onCreateProfile, onEditPro
     }
   };
 
+  const handleDeleteProfile = () => {
+    if (deletingProfile) {
+      onDeleteProfile(deletingProfile.id);
+      setDeletingProfile(null);
+    }
+  };
+
   const startEditing = (profile) => {
     setEditingProfile(profile);
     setNewProfileName(profile.name);
-    const avatar = avatarOptions.find(a => a.id === profile.avatarId) || avatarOptions[0];
+    const avatar = avatarOptions.find(a => a.id === profile.avatar_id) || avatarOptions[0];
     setSelectedAvatar(avatar);
     setIsEditing(true);
+    setIsManaging(false);
   };
 
-  // Avatar selection modal
+  // Delete confirmation modal
+  if (deletingProfile) {
+    return (
+      <div className="min-h-screen bg-[#0a0a12] flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-[#0a0a12]/90 border border-red-500/50 rounded-2xl p-8 shadow-[0_0_30px_rgba(239,68,68,0.2)]">
+          <div className="text-center mb-6">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-500/20 flex items-center justify-center">
+              <AlertTriangle className="w-8 h-8 text-red-500" />
+            </div>
+            <h2 className="text-2xl font-bold text-white mb-2">Profil törlése</h2>
+            <p className="text-gray-400">
+              Biztosan törölni szeretnéd a <span className="text-yellow-400 font-semibold">"{deletingProfile.name}"</span> profilt?
+            </p>
+            <p className="text-gray-500 text-sm mt-2">
+              Ez a művelet nem visszavonható. A profil összes adata, beleértve a kedvenceket és előzményeket, véglegesen törlődik.
+            </p>
+          </div>
+
+          <div className="flex gap-4">
+            <button
+              onClick={() => setDeletingProfile(null)}
+              className="flex-1 py-3 bg-white/10 hover:bg-white/20 rounded-lg text-white font-semibold transition-colors"
+            >
+              Mégse
+            </button>
+            <button
+              onClick={handleDeleteProfile}
+              className="flex-1 py-3 bg-red-500 hover:bg-red-600 rounded-lg text-white font-bold transition-colors flex items-center justify-center gap-2"
+            >
+              <Trash2 className="w-5 h-5" />
+              Törlés
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Avatar selection modal (create/edit)
   if (isCreating || isEditing) {
     return (
       <div className="min-h-screen bg-[#0a0a12] flex items-center justify-center p-4">
         <div className="w-full max-w-2xl">
           {/* Header */}
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-white mb-2">
+            <h1 className="text-3xl font-bold text-white mb-2 drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">
               {isEditing ? 'Profil szerkesztése' : 'Új profil létrehozása'}
             </h1>
             <p className="text-gray-400">Válassz avatart és adj meg egy nevet</p>
@@ -96,7 +144,7 @@ const ProfileSelector = ({ profiles, onSelectProfile, onCreateProfile, onEditPro
               value={newProfileName}
               onChange={(e) => setNewProfileName(e.target.value)}
               placeholder="pl. Yugi Mester"
-              className="w-full bg-white/10 border border-yellow-400/30 rounded-lg px-4 py-3 text-white text-lg placeholder-gray-500 focus:outline-none focus:border-yellow-400"
+              className="w-full bg-black/30 border border-yellow-400/30 rounded-lg px-4 py-3 text-white text-lg placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-all"
               autoFocus
             />
           </div>
@@ -111,7 +159,7 @@ const ProfileSelector = ({ profiles, onSelectProfile, onCreateProfile, onEditPro
                   onClick={() => setSelectedAvatar(avatar)}
                   className={`relative rounded-xl overflow-hidden transition-all duration-300 ${
                     selectedAvatar.id === avatar.id
-                      ? 'ring-4 ring-yellow-400 scale-105'
+                      ? 'ring-4 ring-yellow-400 scale-105 shadow-[0_0_20px_rgba(234,179,8,0.5)]'
                       : 'hover:scale-105 opacity-70 hover:opacity-100'
                   }`}
                 >
@@ -122,10 +170,10 @@ const ProfileSelector = ({ profiles, onSelectProfile, onCreateProfile, onEditPro
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                   <div className="absolute bottom-2 left-0 right-0 text-center">
-                    <span className="text-white text-sm font-semibold">{avatar.name}</span>
+                    <span className="text-white text-sm font-semibold drop-shadow-lg">{avatar.name}</span>
                   </div>
                   {selectedAvatar.id === avatar.id && (
-                    <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-yellow-400 flex items-center justify-center">
+                    <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-yellow-400 flex items-center justify-center shadow-lg">
                       <Check className="w-4 h-4 text-black" />
                     </div>
                   )}
@@ -150,7 +198,7 @@ const ProfileSelector = ({ profiles, onSelectProfile, onCreateProfile, onEditPro
             <button
               onClick={isEditing ? handleEditProfile : handleCreateProfile}
               disabled={!newProfileName.trim()}
-              className="flex-1 py-3 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-300 hover:to-orange-400 rounded-lg text-black font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 py-3 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-300 hover:to-orange-400 rounded-lg text-black font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_15px_rgba(234,179,8,0.4)]"
             >
               {isEditing ? 'Mentés' : 'Létrehozás'}
             </button>
@@ -196,46 +244,90 @@ const ProfileSelector = ({ profiles, onSelectProfile, onCreateProfile, onEditPro
       </div>
 
       {/* Title */}
-      <h1 className="text-4xl font-bold text-white mb-12 drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]">Ki néz most?</h1>
+      <h1 className="text-4xl font-bold text-white mb-12 drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]">
+        {isManaging ? 'Profilok kezelése' : 'Ki néz most?'}
+      </h1>
 
       {/* Profiles Grid */}
-      <div className="flex flex-wrap justify-center gap-6 mb-12">
+      <div className="flex flex-wrap justify-center gap-6 mb-12 relative z-10">
         {profiles.map((profile) => (
-          <button
-            key={profile.id}
-            onClick={() => onSelectProfile(profile)}
-            className="group flex flex-col items-center gap-3"
-          >
-            <div className="relative w-32 h-32 rounded-lg overflow-hidden border-2 border-transparent group-hover:border-yellow-400 transition-all duration-300 group-hover:scale-105">
-              <img
-                src={profile.avatar}
-                alt={profile.name}
-                className="w-full h-full object-cover"
-              />
-              {/* Edit overlay */}
-              <div 
-                className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  startEditing(profile);
-                }}
-              >
-                <Edit2 className="w-8 h-8 text-white" />
+          <div key={profile.id} className="relative group">
+            <button
+              onClick={() => !isManaging && onSelectProfile(profile)}
+              className={`flex flex-col items-center gap-3 ${isManaging ? 'cursor-default' : ''}`}
+              disabled={isManaging}
+            >
+              <div className={`relative w-32 h-32 rounded-lg overflow-hidden border-2 transition-all duration-300 ${
+                isManaging ? 'border-yellow-400/50' : 'border-transparent group-hover:border-yellow-400 group-hover:shadow-[0_0_20px_rgba(234,179,8,0.4)]'
+              } group-hover:scale-105`}>
+                {profile.avatar ? (
+                  <img
+                    src={profile.avatar}
+                    alt={profile.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center">
+                    <span className="text-4xl font-bold text-black">{profile.name.charAt(0)}</span>
+                  </div>
+                )}
+                
+                {/* Manage mode overlay */}
+                {isManaging && (
+                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center gap-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        startEditing(profile);
+                      }}
+                      className="w-10 h-10 rounded-full bg-yellow-400 hover:bg-yellow-300 flex items-center justify-center transition-colors"
+                    >
+                      <Edit2 className="w-5 h-5 text-black" />
+                    </button>
+                    {profiles.length > 1 && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeletingProfile(profile);
+                        }}
+                        className="w-10 h-10 rounded-full bg-red-500 hover:bg-red-400 flex items-center justify-center transition-colors"
+                      >
+                        <Trash2 className="w-5 h-5 text-white" />
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Hover overlay (not in manage mode) */}
+                {!isManaging && (
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors" />
+                )}
               </div>
-            </div>
-            <span className="text-gray-400 group-hover:text-white text-lg transition-colors">
-              {profile.name}
-            </span>
-          </button>
+              <span className={`text-lg transition-colors ${
+                isManaging ? 'text-gray-400' : 'text-gray-400 group-hover:text-white'
+              }`}>
+                {profile.name}
+              </span>
+              {/* Level badge */}
+              {profile.level > 1 && (
+                <span 
+                  className="text-xs px-2 py-0.5 rounded"
+                  style={{ backgroundColor: profile.color, color: profile.level >= 7 ? '#000' : '#fff' }}
+                >
+                  Lv.{profile.level}
+                </span>
+              )}
+            </button>
+          </div>
         ))}
 
-        {/* Add Profile Button */}
-        {profiles.length < 5 && (
+        {/* Add Profile Button (not in manage mode) */}
+        {!isManaging && profiles.length < 5 && (
           <button
             onClick={() => setIsCreating(true)}
             className="group flex flex-col items-center gap-3"
           >
-            <div className="w-32 h-32 rounded-lg border-2 border-gray-600 group-hover:border-yellow-400 flex items-center justify-center transition-all duration-300 group-hover:scale-105 bg-white/5">
+            <div className="w-32 h-32 rounded-lg border-2 border-gray-600 group-hover:border-yellow-400 flex items-center justify-center transition-all duration-300 group-hover:scale-105 bg-white/5 group-hover:shadow-[0_0_20px_rgba(234,179,8,0.3)]">
               <Plus className="w-12 h-12 text-gray-600 group-hover:text-yellow-400 transition-colors" />
             </div>
             <span className="text-gray-400 group-hover:text-white text-lg transition-colors">
@@ -245,13 +337,32 @@ const ProfileSelector = ({ profiles, onSelectProfile, onCreateProfile, onEditPro
         )}
       </div>
 
-      {/* Manage Profiles Button */}
-      <button
-        onClick={() => setIsEditing(true)}
-        className="px-8 py-2 border border-gray-600 hover:border-yellow-400 text-gray-400 hover:text-yellow-400 rounded transition-colors"
-      >
-        Profilok kezelése
-      </button>
+      {/* Action Buttons */}
+      <div className="flex gap-4 relative z-10">
+        {isManaging ? (
+          <button
+            onClick={() => setIsManaging(false)}
+            className="px-8 py-2 bg-gradient-to-r from-yellow-400 to-orange-500 text-black font-bold rounded-lg hover:from-yellow-300 hover:to-orange-400 transition-all shadow-[0_0_15px_rgba(234,179,8,0.4)]"
+          >
+            Kész
+          </button>
+        ) : (
+          <>
+            <button
+              onClick={() => setIsManaging(true)}
+              className="px-8 py-2 border border-gray-600 hover:border-yellow-400 text-gray-400 hover:text-yellow-400 rounded-lg transition-colors"
+            >
+              Profilok kezelése
+            </button>
+            <button
+              onClick={onLogout}
+              className="px-8 py-2 border border-gray-600 hover:border-red-400 text-gray-400 hover:text-red-400 rounded-lg transition-colors"
+            >
+              Kijelentkezés
+            </button>
+          </>
+        )}
+      </div>
     </div>
   );
 };
