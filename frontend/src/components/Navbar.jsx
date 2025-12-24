@@ -128,40 +128,59 @@ const Navbar = ({ onSearch, user, onSwitchProfile }) => {
             onMouseLeave={() => setShowProfileMenu(false)}
           >
             <button className="flex items-center gap-1">
-              <div className="w-8 h-8 rounded bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center">
-                <Star className="w-5 h-5 text-black fill-black" />
-              </div>
+              {user && user.avatar ? (
+                <img 
+                  src={user.avatar} 
+                  alt={user.username}
+                  className="w-8 h-8 rounded object-cover border border-yellow-400/30"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center">
+                  <Star className="w-5 h-5 text-black fill-black" />
+                </div>
+              )}
               <ChevronDown className={`w-4 h-4 text-white transition-transform duration-300 ${showProfileMenu ? 'rotate-180' : ''}`} />
             </button>
 
             {showProfileMenu && (
               <div className="absolute right-0 top-full mt-2 w-56 bg-black/95 border border-yellow-400/30 rounded-sm py-2">
-                {profiles.map((profile) => (
-                  <button
-                    key={profile.id}
-                    className="flex items-center gap-3 w-full px-4 py-2 hover:bg-yellow-400/10"
-                  >
-                    <div className="w-8 h-8 rounded overflow-hidden">
-                      <img src={profile.avatar} alt={profile.name} className="w-full h-full object-cover" />
+                {user && (
+                  <div className="px-4 py-3 border-b border-yellow-400/30">
+                    <div className="flex items-center gap-3">
+                      {user.avatar ? (
+                        <img src={user.avatar} alt={user.username} className="w-10 h-10 rounded object-cover" />
+                      ) : (
+                        <div className="w-10 h-10 rounded bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center">
+                          <Star className="w-6 h-6 text-black fill-black" />
+                        </div>
+                      )}
+                      <div>
+                        <p className="text-white font-semibold">{user.username}</p>
+                        <p className="text-xs" style={{ color: user.color }}>Lv.{user.level} - {user.title}</p>
+                      </div>
                     </div>
-                    <span className="text-sm text-white">{profile.name}</span>
-                  </button>
-                ))}
-                <div className="border-t border-yellow-400/30 mt-2 pt-2">
-                  <button className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 text-left">
-                    Profil kezelése
-                  </button>
-                  <button className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 text-left">
-                    Kedvencek
-                  </button>
-                  <button className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 text-left">
-                    Súgóközpont
-                  </button>
-                  <div className="border-t border-yellow-400/30 mt-2 pt-2">
-                    <button className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 text-left">
-                      Kijelentkezés
-                    </button>
                   </div>
+                )}
+                <button 
+                  onClick={onSwitchProfile}
+                  className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 text-left flex items-center gap-2"
+                >
+                  <Star className="w-4 h-4" />
+                  Profil váltás
+                </button>
+                <button className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 text-left">
+                  Kedvencek
+                </button>
+                <button className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 text-left">
+                  Súgóközpont
+                </button>
+                <div className="border-t border-yellow-400/30 mt-2 pt-2">
+                  <button 
+                    onClick={onSwitchProfile}
+                    className="w-full px-4 py-2 text-sm text-gray-300 hover:text-yellow-400 text-left"
+                  >
+                    Kijelentkezés
+                  </button>
                 </div>
               </div>
             )}
