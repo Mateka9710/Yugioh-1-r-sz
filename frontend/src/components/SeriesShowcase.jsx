@@ -3,18 +3,11 @@ import { yugiohSeries } from '../data/mockData';
 import { Play, Star, Sparkles } from 'lucide-react';
 
 const SeriesShowcase = ({ onPlayClick, onMoreInfoClick }) => {
-  // Color themes for each series
-  const seriesColors = {
-    dm: 'from-purple-900 via-purple-700 to-yellow-500',
-    gx: 'from-red-900 via-orange-700 to-yellow-500',
-    '5ds': 'from-blue-900 via-cyan-700 to-yellow-500',
-  };
-
   return (
     <div className="mb-12 px-4 md:px-12">
       <h2 className="text-xl md:text-2xl font-bold text-white mb-6 flex items-center gap-2">
         <Sparkles className="w-6 h-6 text-yellow-400" />
-        <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">
+        <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]">
           Összes Sorozat
         </span>
       </h2>
@@ -23,25 +16,19 @@ const SeriesShowcase = ({ onPlayClick, onMoreInfoClick }) => {
         {yugiohSeries.map((series) => (
           <div
             key={series.id}
-            className="group relative rounded-xl overflow-hidden cursor-pointer transform transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl hover:shadow-yellow-400/20"
+            className="group relative rounded-xl overflow-hidden cursor-pointer transform transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl hover:shadow-yellow-400/30"
             onClick={() => onMoreInfoClick(series, 'series')}
           >
-            {/* Background with gradient fallback */}
+            {/* Background with actual image */}
             <div className="relative h-64 md:h-80">
-              <div className={`absolute inset-0 bg-gradient-to-br ${seriesColors[series.id]}`} />
-              
-              {/* Series Title Overlay */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-center">
-                  <h3 className="text-3xl md:text-4xl font-black text-white drop-shadow-lg">
-                    {series.shortTitle}
-                  </h3>
-                  <p className="text-yellow-300 text-sm mt-2">{series.year}</p>
-                </div>
-              </div>
+              <img
+                src={series.poster}
+                alt={series.title}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              />
               
               {/* Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a12] via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a12] via-[#0a0a12]/40 to-transparent" />
               
               {/* Hover Overlay */}
               <div className="absolute inset-0 bg-yellow-400/0 group-hover:bg-yellow-400/10 transition-colors duration-300" />
@@ -53,30 +40,34 @@ const SeriesShowcase = ({ onPlayClick, onMoreInfoClick }) => {
                     e.stopPropagation();
                     onPlayClick(series);
                   }}
-                  className="w-16 h-16 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 flex items-center justify-center shadow-lg shadow-yellow-400/50 transform hover:scale-110 transition-transform"
+                  className="w-16 h-16 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 flex items-center justify-center shadow-lg shadow-yellow-400/50 transform hover:scale-110 transition-transform animate-pulse"
                 >
                   <Play className="w-8 h-8 fill-black text-black ml-1" />
                 </button>
               </div>
 
               {/* Border Glow on Hover */}
-              <div className="absolute inset-0 rounded-xl border-2 border-transparent group-hover:border-yellow-400/50 transition-colors duration-300" />
+              <div className="absolute inset-0 rounded-xl border-2 border-transparent group-hover:border-yellow-400 group-hover:shadow-[0_0_20px_rgba(234,179,8,0.5)] transition-all duration-300" />
             </div>
 
             {/* Content */}
             <div className="absolute bottom-0 left-0 right-0 p-4">
+              <h3 className="text-lg md:text-xl font-bold text-white group-hover:text-yellow-400 transition-colors drop-shadow-[0_0_8px_rgba(0,0,0,0.8)]">
+                {series.shortTitle}
+              </h3>
               <div className="flex items-center gap-3 mt-2 text-sm">
-                <span className="flex items-center gap-1 text-yellow-400">
+                <span className="flex items-center gap-1 text-yellow-400 drop-shadow-[0_0_5px_rgba(234,179,8,0.5)]">
                   <Star className="w-4 h-4 fill-yellow-400" />
                   {series.rating}%
                 </span>
-                <span className="text-gray-400">{series.episodes} ep.</span>
+                <span className="text-gray-300">{series.year}</span>
+                <span className="text-gray-300">{series.episodes} ep.</span>
               </div>
               <div className="flex flex-wrap gap-1 mt-2">
                 {series.genres.slice(0, 3).map((genre, index) => (
                   <span
                     key={index}
-                    className="px-2 py-0.5 text-xs bg-yellow-400/10 text-yellow-400/80 rounded"
+                    className="px-2 py-0.5 text-xs bg-yellow-400/20 text-yellow-400 rounded border border-yellow-400/30"
                   >
                     {genre}
                   </span>
