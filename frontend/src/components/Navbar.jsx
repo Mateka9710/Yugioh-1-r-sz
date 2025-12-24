@@ -41,6 +41,20 @@ const Navbar = ({ onSearch, user, onSwitchProfile }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const profileMenuTimeout = useRef(null);
+
+  const handleProfileMouseEnter = () => {
+    if (profileMenuTimeout.current) {
+      clearTimeout(profileMenuTimeout.current);
+    }
+    setShowProfileMenu(true);
+  };
+
+  const handleProfileMouseLeave = () => {
+    profileMenuTimeout.current = setTimeout(() => {
+      setShowProfileMenu(false);
+    }, 400); // 400ms delay before hiding
+  };
 
   useEffect(() => {
     const handleScroll = () => {
