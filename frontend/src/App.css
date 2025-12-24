@@ -1,6 +1,6 @@
-/* Netflix Clone Global Styles */
+/* Yu-Gi-Oh! Magyarország - Global Styles */
 
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 * {
   margin: 0;
@@ -10,7 +10,7 @@
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-  background-color: #141414;
+  background-color: #0a0a12;
   color: #fff;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -34,16 +34,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #141414;
+  background: #0a0a12;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #4a4a4a;
+  background: linear-gradient(180deg, #eab308, #f97316);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #666;
+  background: linear-gradient(180deg, #fbbf24, #fb923c);
 }
 
 /* Line clamp utility */
@@ -61,41 +61,23 @@ body {
   overflow: hidden;
 }
 
-/* Smooth transitions */
-.transition-all {
-  transition-property: all;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+/* Yu-Gi-Oh! color theme */
+.yugioh-gold {
+  color: #eab308;
 }
 
-/* Netflix red accent */
-.netflix-red {
-  color: #e50914;
+.bg-yugioh-gold {
+  background: linear-gradient(135deg, #eab308, #f97316);
 }
 
-.bg-netflix-red {
-  background-color: #e50914;
-}
-
-/* Hover effects */
-.hover-scale {
-  transition: transform 0.3s ease;
-}
-
-.hover-scale:hover {
-  transform: scale(1.05);
-}
-
-/* Focus states */
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
+.yugioh-glow {
+  box-shadow: 0 0 20px rgba(234, 179, 8, 0.4);
 }
 
 /* Selection */
 ::selection {
-  background-color: #e50914;
-  color: #fff;
+  background-color: #eab308;
+  color: #000;
 }
 
 /* Animations */
@@ -128,6 +110,24 @@ a:focus-visible {
   }
 }
 
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(234, 179, 8, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(234, 179, 8, 0.6);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
 .animate-fadeIn {
   animation: fadeIn 0.5s ease-out;
 }
@@ -136,56 +136,75 @@ a:focus-visible {
   animation: slideUp 0.5s ease-out;
 }
 
-/* Loading skeleton animation */
 .animate-pulse {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* App container - ensure no center alignment */
+.animate-glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* App container */
 .App {
   min-height: 100vh;
-  background-color: #141414;
+  background-color: #0a0a12;
 }
 
-/* Modal backdrop */
-.modal-backdrop {
-  background-color: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(4px);
+/* Card styles */
+.card-yugioh {
+  background: linear-gradient(135deg, #1a1a2e 0%, #0a0a12 100%);
+  border: 1px solid rgba(234, 179, 8, 0.2);
+  border-radius: 12px;
+  transition: all 0.3s ease;
 }
 
-/* Card hover shadow */
-.card-shadow {
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+.card-yugioh:hover {
+  border-color: rgba(234, 179, 8, 0.5);
+  box-shadow: 0 10px 40px rgba(234, 179, 8, 0.2);
 }
 
-/* Netflix button styles */
-.netflix-btn-primary {
-  background-color: #fff;
+/* Button styles */
+.btn-yugioh-primary {
+  background: linear-gradient(135deg, #eab308 0%, #f97316 100%);
   color: #000;
-  font-weight: 600;
-  padding: 0.5rem 1.5rem;
-  border-radius: 4px;
-  transition: background-color 0.2s ease;
+  font-weight: 700;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
 }
 
-.netflix-btn-primary:hover {
-  background-color: rgba(255, 255, 255, 0.8);
+.btn-yugioh-primary:hover {
+  background: linear-gradient(135deg, #fbbf24 0%, #fb923c 100%);
+  transform: scale(1.05);
+  box-shadow: 0 5px 20px rgba(234, 179, 8, 0.4);
 }
 
-.netflix-btn-secondary {
-  background-color: rgba(109, 109, 110, 0.7);
+.btn-yugioh-secondary {
+  background: rgba(255, 255, 255, 0.1);
   color: #fff;
   font-weight: 600;
-  padding: 0.5rem 1.5rem;
-  border-radius: 4px;
-  transition: background-color 0.2s ease;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(234, 179, 8, 0.3);
+  cursor: pointer;
 }
 
-.netflix-btn-secondary:hover {
-  background-color: rgba(109, 109, 110, 0.5);
+.btn-yugioh-secondary:hover {
+  background: rgba(234, 179, 8, 0.1);
+  border-color: rgba(234, 179, 8, 0.6);
 }
 
-/* Responsive video container */
+/* Focus states */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #eab308;
+  outline-offset: 2px;
+}
+
+/* Video container */
 .video-container {
   position: relative;
   padding-bottom: 56.25%;
@@ -199,6 +218,33 @@ a:focus-visible {
   left: 0;
   width: 100%;
   height: 100%;
+}
+
+/* Egyptian-inspired decorative elements */
+.egyptian-border {
+  border-image: linear-gradient(45deg, #eab308, #f97316, #eab308) 1;
+}
+
+/* Star particle effect */
+.star-particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #eab308;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #eab308;
+  animation: twinkle 2s infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
 }
 
 /* Z-index layers */
